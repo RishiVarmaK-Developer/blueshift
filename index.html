@@ -26,30 +26,67 @@
   <div id="skew-banner" class="banner" role="status" hidden></div>
 
   <main>
-    <!-- Landing: install gate and code entry -->
-    <section id="view-landing" class="view center" hidden>
-      <div class="card">
-        <h1>Private screening</h1>
-        <p class="muted">Install BlueShift for the best experience, then enter your access code.</p>
-        <button id="install" class="btn secondary" type="button" hidden>Install BlueShift</button>
-        <p id="install-hint" class="hint" hidden></p>
-        <form id="code-form" novalidate>
-          <label for="code">Access code</label>
-          <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
-          <button class="btn primary" type="submit">Enter screening</button>
-        </form>
-        <p id="code-error" class="error" role="alert"></p>
+    <!-- Landing: install only -->
+    <section id="view-landing" class="view page" hidden>
+      <div class="hero">
+        <p class="eyebrow">Embassy Studios presents</p>
+        <h1 class="display">
+          <span class="word">Your</span> <span class="word">front</span> <span class="word">row</span>
+          <span class="word">seat</span> <span class="word shine">is</span> <span class="word shine">waiting.</span>
+        </h1>
+        <p class="rotator" aria-hidden="true"><span>One night. One screening.</span><span>Invited guests only.</span><span>Live, exactly on time.</span></p>
+        <p class="lead">BlueShift is a private screening room that lives on your computer. Install it once, then settle in for the Embassy Studios premiere.</p>
+        <div class="cta">
+          <button id="install" class="btn primary big" type="button">Install BlueShift</button>
+          <p id="install-hint" class="hint" role="status" hidden></p>
+          <button id="continue" class="link" type="button" hidden>Continue in this browser</button>
+        </div>
       </div>
+      <ul class="features">
+        <li><h3>Premiere night</h3><p>A single scheduled showing, shared with a small circle of friends at the very same moment.</p></li>
+        <li><h3>Distraction free</h3><p>Its own window, no tabs and no clutter. Just the screen, the sound and you.</p></li>
+        <li><h3>By invitation</h3><p>Every guest enters with a personal live stream code. Keep yours close.</p></li>
+      </ul>
+      <p class="fineprint">BlueShift &middot; Private screenings &middot; Works best in Google Chrome on Windows</p>
     </section>
 
-    <!-- Download -->
-    <section id="view-download" class="view center" hidden>
-      <div class="card">
-        <div class="orb" aria-hidden="true"></div>
-        <h2 aria-live="polite"><span id="status-text">Connecting to stream</span><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
-        <progress id="progress" max="100" value="0"></progress>
-        <p class="numbers"><span id="percent">0%</span><span id="bytes" class="muted"></span></p>
-        <p class="hint">Keep this window open. If the connection drops, the download continues where it stopped.</p>
+    <!-- Home: code entry -->
+    <section id="view-home" class="view page" hidden>
+      <div class="home-grid">
+        <div class="intro">
+          <p class="eyebrow">Tonight's programme</p>
+          <h1 class="display small"><span class="word">The</span> <span class="word">lights</span> <span class="word">are</span> <span class="word">about</span> <span class="word">to</span> <span class="word shine">dim.</span></h1>
+          <p class="lead">Welcome to BlueShift. Enter the live stream code from your invitation to take your seat.</p>
+          <div class="show-card">
+            <p class="show-name">Embassy Studio Movie Premier Private Screening</p>
+            <p class="muted">Sunday, 3 January 2027 &middot; 13:00 IST</p>
+            <p id="home-local" class="muted"></p>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Enter the live stream code</h2>
+          <p class="muted">Your code is in the message that brought you here.</p>
+          <form id="code-form" novalidate>
+            <label for="code">Live stream code</label>
+            <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
+            <button class="btn primary" type="submit">Join the screening</button>
+          </form>
+          <p id="code-error" class="error" role="alert"></p>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><h3>Arrive early</h3><p>Join a little before showtime so your seat is ready when the curtain rises.</p></li>
+        <li><h3>Get comfortable</h3><p>Plug in your computer, turn up the sound and switch to fullscreen.</p></li>
+        <li><h3>Stay with us</h3><p>The show runs live. Step away and it carries on without you.</p></li>
+      </ol>
+    </section>
+
+    <!-- Connecting -->
+    <section id="view-connecting" class="view center" hidden>
+      <div class="connecting">
+        <div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+        <h2 aria-live="polite"><span id="status-text">Connecting to the stream</span><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
+        <p class="muted">Embassy Studios private screening. Please keep this window open.</p>
       </div>
     </section>
 
@@ -109,7 +146,8 @@
       <button type="button" data-start="-120">Join 2 min late</button>
       <button type="button" data-start="-100000">Already ended</button>
       <button type="button" data-start="reset">Real start time</button>
-      <button type="button" id="wipe">Delete downloaded video</button>
+      <button type="button" id="show-landing">Show install page</button>
+      <button type="button" id="wipe">Reset stream cache</button>
     </details>
   </aside>
 </body>

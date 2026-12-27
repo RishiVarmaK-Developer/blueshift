@@ -11,7 +11,7 @@ Download-first "live" screening PWA. Plain HTML, CSS and JavaScript. No build st
 Python 3 is required. Use this server, not `python -m http.server` (no resume support) and not
 double-clicking `index.html` (storage and service workers do not work from a file).
 
-To see the loading screen for longer: `python serve.py --throttle 2` (2 MB/s).
+To see the connecting screen for longer: `python serve.py --throttle 2` (2 MB/s).
 
 ## Test tools (test build only, bottom right)
 
@@ -21,7 +21,8 @@ To see the loading screen for longer: `python serve.py --throttle 2` (2 MB/s).
 | Join 2 min late | Late join and refresh sync |
 | Already ended | Stream Ended |
 | Real start time | Countdown to 3 January 2027 |
-| Delete downloaded video | A fresh download |
+| Show install page | See the landing page again |
+| Reset stream cache | A fresh download, so the connecting screen shows again |
 
 Enter a main code first. The buttons change the start time on that device only.
 
@@ -29,7 +30,9 @@ Enter a main code first. The buttons change the start time on that device only.
 
 - [ ] Wrong code shows `No live stream found`
 - [ ] Each main code is accepted; `ASDFGH` starts after 10 seconds
-- [ ] Download shows messages and progress; stop the server or Wi-Fi midway and it resumes
+- [ ] Landing page shows only the Install button; installing leads to the home page
+- [ ] Connecting screen rotates 20 messages every 5 seconds with no progress or file size
+- [ ] Stop the server or Wi-Fi while connecting; it recovers by itself
 - [ ] Countdown starts playback by itself
 - [ ] Refresh mid-video lands at the correct position
 - [ ] Media keys and headset button do not stop playback

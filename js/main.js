@@ -1,6 +1,6 @@
 import { CONFIG } from "./config.js";
 import { classify, normalizeCode } from "./codes.js";
-import { phaseAt, formatCountdown, formatBytes } from "./schedule.js";
+import { phaseAt, formatCountdown } from "./schedule.js";
 import { syncClock, nowMs, skewMs } from "./time.js";
 import { store, supported, pruneExcept, removeFile } from "./storage.js";
 import { ensureVideo, DownloadError } from "./downloader.js";
@@ -10,7 +10,13 @@ import { startLive, setupControls } from "./player.js";
 const $ = id => document.getElementById(id);
 const isTestBuild = CONFIG.ENVIRONMENT !== "production";
 const video = $("video");
-const STATUS = ["Connecting to stream", "Buffering", "Syncing feed", "Connecting to network"];
+const STATUS = [
+  "Connecting to the stream", "Buffering", "Syncing feed", "Connecting to network",
+  "Reaching the screening room", "Verifying your invitation", "Securing your seat", "Tuning the broadcast",
+  "Contacting Embassy Studios", "Aligning audio and video", "Stabilising the connection", "Optimising picture quality",
+  "Calibrating sound", "Joining the live channel", "Synchronising clocks", "Preparing the big screen",
+  "Dimming the lights", "Checking the signal", "Warming up the projector", "Almost showtime"
+];
 
 // Each screen change bumps `run`; async work from an older screen is ignored.
 let run = 0;
@@ -31,7 +37,7 @@ function reset() {
 
 function show(name) {
   for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== `view-${name}`;
-  $("leave").hidden = name === "landing";
+  $("leave").hidden = name === "landing" || name === "home";
   document.body.dataset.view = name;
 }
 
@@ -59,12 +65,23 @@ const sourceFor = kind => kind === "test"
 
 const knownDuration = file => store(`bs.duration.${file}`) || CONFIG.VIDEO_DURATION_SEC;
 
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches;
+
 function showLanding() {
   reset();
   show("landing");
+  $("install-hint").hidden = true;
+  $("continue").hidden = true;
+}
+
+function showHome() {
+  reset();
+  show("home");
   $("code").value = "";
   $("code-error").textContent = "";
-  $("code").focus();
+  const local = new Date(startMs()).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+  $("home-local").textContent = `Your local time: ${local}`;
+  $("code").focus({ preventScroll: true });
 }
 
 function showError(title, detail) {
@@ -87,30 +104,28 @@ async function enter(kind) {
   if (kind === "main" && phaseAt(nowMs(), startMs(), knownDuration(source.file)) === "ended") return showEnded();
   if (!supported()) return showError("Browser not supported", "Please open BlueShift in an up-to-date version of Google Chrome.");
 
-  // The download screen appears only if preparing the file takes noticeable time.
-  const reveal = setTimeout(() => { if (me === run) show("download"); }, 250);
+  // Shown only when getting ready takes noticeable time. No progress or sizes are displayed.
+  const reveal = setTimeout(() => { if (me === run) show("connecting"); }, 250);
   let step = 0;
-  $("status-text").textContent = STATUS[0];
-  $("progress").value = 0;
-  $("percent").textContent = "0%";
-  $("bytes").textContent = "";
-  every(CONFIG.STATUS_CYCLE_MS, () => { $("status-text").textContent = STATUS[++step % STATUS.length]; });
+  const say = text => {
+    const el = $("status-text");
+    el.textContent = text;
+    el.classList.remove("swap");
+    void el.offsetWidth; // restart the animation
+    el.classList.add("swap");
+  };
+  say(STATUS[0]);
+  every(CONFIG.STATUS_CYCLE_MS, () => say(STATUS[++step % STATUS.length]));
   cleanups.push(() => clearTimeout(reveal));
 
   let file;
   try {
-    file = await ensureVideo(source, (loaded, total) => {
-      if (me !== run) return;
-      const pct = Math.floor((loaded / total) * 100);
-      $("progress").value = pct;
-      $("percent").textContent = `${pct}%`;
-      $("bytes").textContent = `${formatBytes(loaded)} of ${formatBytes(total)}`;
-    });
+    file = await ensureVideo(source);
   } catch (e) {
     if (me !== run) return;
     if (e instanceof DownloadError) return showError(e.title, e.message);
     console.error(e);
-    return showError("Something went wrong", e.message);
+    return showError("Something went wrong", "Please retry in a moment.");
   }
   if (me !== run) return;
   clearTimeout(reveal);
@@ -131,7 +146,7 @@ async function watch(kind, source, file, me) {
   if (me !== run) return;
   if (!ready) {
     await removeFile(source.file);
-    return showError("This stream cannot be played", "The video could not be read. Retry downloads it again. It must be an MP4 with H.264 video and AAC audio.");
+    return showError("This stream cannot be played", "The signal could not be decoded. Please retry.");
   }
   const duration = video.duration;
   store(`bs.duration.${source.file}`, duration);
@@ -172,7 +187,7 @@ async function play(start, me) {
   } catch (e) {
     if (me !== run) return;
     console.error(e);
-    showError("This stream cannot be played", e.message);
+    showError("This stream cannot be played", "Please retry in a moment.");
   }
 }
 
@@ -185,31 +200,34 @@ async function refreshClock() {
 }
 
 function setupInstall() {
-  const button = $("install");
-  const hint = $("install-hint");
-  if (matchMedia("(display-mode: standalone)").matches) return;
   let prompt = null;
-  const timer = setTimeout(() => {
-    hint.textContent = "To install, use the install icon in Chrome's address bar. Already installed? Open BlueShift from your apps. You can also continue here.";
-    hint.hidden = false;
-  }, 2500);
+  const hint = $("install-hint");
+  const enterHome = () => {
+    store("bs.installed", true);
+    if (document.body.dataset.view === "landing") showHome();
+  };
   addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
     prompt = e;
-    clearTimeout(timer);
+    store("bs.installed", null); // Chrome only offers this when the app is not installed
     hint.hidden = true;
-    button.hidden = false;
+    $("continue").hidden = true;
   });
-  button.addEventListener("click", async () => {
-    button.hidden = true;
-    await prompt?.prompt();
-    prompt = null;
-  });
-  addEventListener("appinstalled", () => {
-    button.hidden = true;
-    hint.textContent = "Installed. You can open BlueShift from your apps.";
+  addEventListener("appinstalled", enterHome);
+  $("install").addEventListener("click", async () => {
+    if (prompt) {
+      const event = prompt;
+      prompt = null;
+      await event.prompt();
+      if ((await event.userChoice).outcome === "accepted") return enterHome();
+      hint.textContent = "Installation was cancelled. Reload this page to try again, or continue here.";
+    } else {
+      hint.textContent = "Chrome is not offering the install window right now. Use the install icon in the address bar, or open BlueShift from your apps if you already have it.";
+    }
     hint.hidden = false;
+    $("continue").hidden = false;
   });
+  $("continue").addEventListener("click", showHome);
 }
 
 function setupTestTools() {
@@ -223,8 +241,9 @@ function setupTestTools() {
       boot();
     });
   }
+  $("show-landing").addEventListener("click", () => { store("bs.code", null); store("bs.installed", null); showLanding(); });
   $("wipe").addEventListener("click", async () => {
-    showLanding();
+    showHome();
     store("bs.code", null);
     for (const kind of ["main", "test"]) {
       const { file } = sourceFor(kind);
@@ -237,6 +256,7 @@ function setupTestTools() {
 function boot() {
   const kind = classify(store("bs.code"));
   if (kind) enter(kind);
+  else if (isStandalone() || store("bs.installed")) showHome();
   else showLanding();
 }
 
@@ -254,7 +274,7 @@ $("code-form").addEventListener("submit", e => {
   store("bs.code", normalizeCode($("code").value));
   enter(kind);
 });
-$("leave").addEventListener("click", () => { store("bs.code", null); showLanding(); });
+$("leave").addEventListener("click", () => { store("bs.code", null); showHome(); });
 $("retry").addEventListener("click", boot);
 addEventListener("pagehide", () => { if (objectUrl) URL.revokeObjectURL(objectUrl); });
 addEventListener("pageshow", e => { if (e.persisted) location.reload(); });

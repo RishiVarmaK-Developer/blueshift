@@ -34,7 +34,7 @@ function runWorker(job, onProgress) {
 }
 
 // Resolves with a complete local File. Never returns a remote URL.
-export async function ensureVideo({ url, file, bytes }, onProgress) {
+export async function ensureVideo({ url, file, bytes }) {
   const absolute = new URL(url, location.href).href;
   await navigator.storage.persist?.().catch(() => false);
 
@@ -49,26 +49,25 @@ export async function ensureVideo({ url, file, bytes }, onProgress) {
     if (meta?.complete && !changed && local?.size === meta.bytes) return local;
     if (changed) await removeFile(file);
 
-    if (remote?.error === "HTTP 404") throw new DownloadError("Video not found",
-      `There is no video at ${url}. Check the file name and location, then retry.`);
+    if (remote?.error === "HTTP 404") {
+      console.error(`No video found at ${url}`);
+      throw new DownloadError("Stream unavailable", "The screening feed could not be found. Please contact your host.");
+    }
 
     let failure;
     if (total && !remote?.error) {
       const have = changed ? 0 : local?.size || 0;
       const short = await spaceShortfall(Math.max(0, total - have));
       if (short) throw new DownloadError("Not enough storage space",
-        `About ${(short.needed / 1e9).toFixed(2)} GB is needed and ${(short.available / 1e9).toFixed(2)} GB is available. Free some space, then retry.`);
+        `This device needs about ${Math.max(1, Math.ceil(short.needed / 1e9))} GB of free space to join the screening. Free some space, then retry.`);
 
       setMeta(file, { bytes: total, tag: remote?.tag ?? meta?.tag ?? "", complete: false });
       let loaded = have;
-      onProgress(loaded, total);
       try {
         await runWorker({ url: absolute, file, total }, n => {
           if (n > loaded) attempt = 0; // progress resets the retry budget
           loaded = n;
-          onProgress(n, total);
         });
-        onProgress(total, total);
         setMeta(file, { ...getMeta(file), bytes: total, complete: true });
         return await localFile(file);
       } catch (e) { failure = e; }
@@ -76,12 +75,13 @@ export async function ensureVideo({ url, file, bytes }, onProgress) {
       failure = new Error(remote?.error || "The video server could not be reached");
     }
 
+    console.warn("Stream setup attempt failed:", failure.message);
     if (failure.name === "NoModificationAllowedError")
       throw new DownloadError("BlueShift is already open", "Close the other BlueShift window or tab, then retry.");
     if (failure.name === "QuotaExceededError")
-      throw new DownloadError("Not enough storage space", "Free some disk space, then retry.");
+      throw new DownloadError("Not enough storage space", "Free some space on this device, then retry.");
     if (attempt >= CONFIG.RETRY_DELAYS_MS.length)
-      throw new DownloadError("Could not reach the stream", `${failure.message}. Check your connection, then retry. Saved progress is kept.`);
+      throw new DownloadError("Could not reach the stream", "Check your internet connection, then retry.");
     await sleep(CONFIG.RETRY_DELAYS_MS[attempt]);
   }
 }

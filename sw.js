@@ -1,6 +1,6 @@
 // Caches the app shell only. Video is never stored here (it lives in OPFS).
 // Network first, so a new release is picked up on the next online load.
-const CACHE = "blueshift-v1"; // bump on each release
+const CACHE = "blueshift-v2"; // bump on each release
 const SHELL = [
   "./", "./index.html", "./manifest.json",
   "./css/tokens.css", "./css/motion.css", "./css/app.css",

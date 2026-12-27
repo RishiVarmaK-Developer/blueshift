@@ -1,7 +1,6 @@
 @keyframes rise { from { opacity: 0; transform: translateY(12px) scale(0.985); } to { opacity: 1; transform: none; } }
 @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: 0.2; } }
 @keyframes dot { 0%, 20% { opacity: 0.15; } 40%, 100% { opacity: 1; } }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.55); } 100% { box-shadow: 0 0 0 22px rgba(96, 165, 250, 0); } }
 
 .view:not([hidden]) .card,
 .view:not([hidden]) .stage,
@@ -12,12 +11,36 @@
 .dots i { font-style: normal; animation: dot 1.2s infinite; }
 .dots i:nth-child(2) { animation-delay: 0.4s; }
 .dots i:nth-child(3) { animation-delay: 0.8s; }
-.orb { animation: pulse 1.6s ease-out infinite; }
 
 .btn { transition: transform var(--enter) var(--spring), filter var(--fast); }
 .btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
 .btn:active { transform: scale(0.97); }
 
+@keyframes shine { from { background-position: 120% 0; } to { background-position: -100% 0; } }
+@keyframes rotate-line { 0% { opacity: 0; transform: translateY(100%); } 6%, 29% { opacity: 1; transform: none; } 35%, 100% { opacity: 0; transform: translateY(-100%); } }
+@keyframes ripple { 0% { opacity: 0.9; transform: scale(0.25); } 100% { opacity: 0; transform: scale(1.25); } }
+
+.view:not([hidden]) .word { animation: rise 700ms var(--spring) both; }
+.view:not([hidden]) .word:nth-child(2) { animation-delay: 80ms; }
+.view:not([hidden]) .word:nth-child(3) { animation-delay: 160ms; }
+.view:not([hidden]) .word:nth-child(4) { animation-delay: 240ms; }
+.view:not([hidden]) .word:nth-child(5) { animation-delay: 320ms; }
+.view:not([hidden]) .word:nth-child(6) { animation-delay: 400ms; }
+.view:not([hidden]) .word.shine { animation: rise 700ms var(--spring) 400ms both, shine 4s linear 1.2s infinite; }
+.view:not([hidden]) :is(.lead, .cta, .show-card, .intro .eyebrow) { animation: rise 700ms var(--spring) 420ms both; }
+.view:not([hidden]) :is(.features, .steps) li { animation: rise 700ms var(--spring) 600ms both; }
+.view:not([hidden]) :is(.features, .steps) li:nth-child(2) { animation-delay: 720ms; }
+.view:not([hidden]) :is(.features, .steps) li:nth-child(3) { animation-delay: 840ms; }
+.rotator span { animation: rotate-line 9s var(--spring) infinite; }
+.rotator span:nth-child(2) { animation-delay: 3s; }
+.rotator span:nth-child(3) { animation-delay: 6s; }
+.radar i { animation: ripple 2.4s ease-out infinite; }
+.radar i:nth-child(2) { animation-delay: 0.8s; }
+.radar i:nth-child(3) { animation-delay: 1.6s; }
+#status-text.swap { animation: rise 600ms var(--spring) both; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .rotator span:first-child { opacity: 1; }
+  .shine { color: var(--accent); }
 }
