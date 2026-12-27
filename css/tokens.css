@@ -1,0 +1,18 @@
+:root {
+  --bg: #060d1a;
+  --card: #0d1b33;
+  --card-2: #122448;
+  --line: rgba(147, 197, 253, 0.16);
+  --accent: #60a5fa;
+  --accent-strong: #2563eb;
+  --text: #eef5ff;
+  --muted: #93a8c9;
+  --danger: #fca5a5;
+  --warn: #fde68a;
+  --glass: rgba(13, 27, 51, 0.62);
+  --radius: 16px;
+  --spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --fast: 220ms;
+  --enter: 480ms;
+  color-scheme: dark;
+}

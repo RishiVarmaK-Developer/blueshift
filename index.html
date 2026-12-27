@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'self' https:; media-src blob:; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#060d1a">
+  <meta name="robots" content="noindex, nofollow">
+  <title>BlueShift</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/192.png">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/motion.css">
+  <link rel="stylesheet" href="./css/app.css">
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="./icons/192.png" alt="" width="32" height="32"><span>BlueShift</span></div>
+    <div class="topbar-right">
+      <span id="env-tag" class="tag" hidden>TEST BUILD</span>
+      <button id="leave" class="link" type="button" hidden>Use another code</button>
+    </div>
+  </header>
+
+  <div id="skew-banner" class="banner" role="status" hidden></div>
+
+  <main>
+    <!-- Landing: install gate and code entry -->
+    <section id="view-landing" class="view center" hidden>
+      <div class="card">
+        <h1>Private screening</h1>
+        <p class="muted">Install BlueShift for the best experience, then enter your access code.</p>
+        <button id="install" class="btn secondary" type="button" hidden>Install BlueShift</button>
+        <p id="install-hint" class="hint" hidden></p>
+        <form id="code-form" novalidate>
+          <label for="code">Access code</label>
+          <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
+          <button class="btn primary" type="submit">Enter screening</button>
+        </form>
+        <p id="code-error" class="error" role="alert"></p>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section id="view-download" class="view center" hidden>
+      <div class="card">
+        <div class="orb" aria-hidden="true"></div>
+        <h2 aria-live="polite"><span id="status-text">Connecting to stream</span><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
+        <progress id="progress" max="100" value="0"></progress>
+        <p class="numbers"><span id="percent">0%</span><span id="bytes" class="muted"></span></p>
+        <p class="hint">Keep this window open. If the connection drops, the download continues where it stopped.</p>
+      </div>
+    </section>
+
+    <!-- Error -->
+    <section id="view-error" class="view center" hidden>
+      <div class="card">
+        <h2 id="error-title">Something went wrong</h2>
+        <p id="error-detail" class="muted"></p>
+        <button id="retry" class="btn primary" type="button">Retry</button>
+      </div>
+    </section>
+
+    <!-- Watch page -->
+    <section id="view-watch" class="view watch" hidden>
+      <div id="stage" class="stage">
+        <video id="video" playsinline preload="auto" tabindex="-1" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
+
+        <div id="overlay" class="overlay" hidden>
+          <p id="overlay-label" class="overlay-label"></p>
+          <p id="overlay-clock" class="overlay-clock"></p>
+          <p id="overlay-sub" class="muted"></p>
+        </div>
+
+        <div id="telemetry" class="telemetry" hidden>
+          <span class="live"><i aria-hidden="true"></i>LIVE</span>
+          <span class="viewers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7Zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"/></svg><span id="viewer-count">1</span><span class="sr-only"> watching</span></span>
+        </div>
+
+        <button id="unmute-pill" class="pill" type="button" hidden>Click to Unmute</button>
+
+        <div id="controls" class="controls" hidden>
+          <button id="mute" class="icon-btn" type="button" aria-label="Mute">
+            <svg class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4Zm-2.500-9v2.100a7 7 0 0 1 0 13.800V21a9 9 0 0 0 0-18Z"/></svg>
+            <svg class="i-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3Zm18.500 0-1.400-1.400L17.500 10.200l-2.600-2.600L13.500 9l2.600 2.600-2.600 2.600 1.400 1.400 2.600-2.600 2.600 2.600 1.400-1.400-2.600-2.600L21.500 9Z"/></svg>
+          </button>
+          <input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+          <span class="spacer"></span>
+          <button id="fullscreen" class="icon-btn" type="button" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4V4Zm10 0h6v6h-2V6h-4V4ZM4 14h2v4h4v2H4v-6Zm14 0h2v6h-6v-2h4v-4Z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="details">
+        <h1 id="show-title"></h1>
+        <p id="show-studio" class="studio"></p>
+        <p class="description">A private screening for invited guests. This session is for friends outside the cast and crew. It plays once, live, at the scheduled time, so settle in and enjoy the premiere together.</p>
+      </div>
+    </section>
+  </main>
+
+  <aside id="test-panel" class="test-panel" hidden>
+    <details>
+      <summary>Test tools</summary>
+      <p class="muted">Changes the start time on this device only. Hidden in production.</p>
+      <button type="button" data-start="60">Start in 1 min</button>
+      <button type="button" data-start="-120">Join 2 min late</button>
+      <button type="button" data-start="-100000">Already ended</button>
+      <button type="button" data-start="reset">Real start time</button>
+      <button type="button" id="wipe">Delete downloaded video</button>
+    </details>
+  </aside>
+</body>
+</html>

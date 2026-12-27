@@ -1,0 +1,5 @@
+Copy your 5-minute sample video into THIS folder and name it exactly:
+
+    sample.mp4
+
+It must be an MP4 with H.264 video and AAC audio.
