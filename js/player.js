@@ -76,6 +76,8 @@ export function setupControls({ stage, video, controls, mute, volume, fullscreen
     const muted = video.muted || video.volume === 0;
     mute.classList.toggle("is-muted", muted);
     mute.setAttribute("aria-label", muted ? "Unmute" : "Mute");
+    mute.title = muted ? "Unmute" : "Mute";
+    volume.title = "Volume";
     volume.value = muted ? 0 : video.volume;
     if (!muted) pill.hidden = true;
   };
@@ -90,6 +92,12 @@ export function setupControls({ stage, video, controls, mute, volume, fullscreen
     else stage.requestFullscreen().catch(() => {});
   });
   stage.addEventListener("contextmenu", e => e.preventDefault());
+  document.addEventListener("fullscreenchange", () => {
+    const label = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+    fullscreen.setAttribute("aria-label", label);
+    fullscreen.title = label;
+  });
+  fullscreen.title = "Fullscreen";
   video.addEventListener("volumechange", paint);
   paint();
   controls.hidden = true;

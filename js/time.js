@@ -1,5 +1,5 @@
 // Corrected UTC clock. After a sync it advances with performance.now(),
-// so changing the computer's clock mid-screening has no effect.
+// so changing the computer's clock mid-broadcast has no effect.
 let anchorUtc = Date.now();
 let anchorPerf = performance.now();
 export let skewMs = 0;

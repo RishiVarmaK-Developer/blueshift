@@ -51,15 +51,17 @@ export async function ensureVideo({ url, file, bytes }) {
 
     if (remote?.error === "HTTP 404") {
       console.error(`No video found at ${url}`);
-      throw new DownloadError("Stream unavailable", "The screening feed could not be found. Please contact your host.");
+      throw new DownloadError("Stream unavailable", "We can't find this broadcast. Please contact your host.");
     }
+
+    if (attempt === 0 && !navigator.onLine)
+      throw new DownloadError("Signal lost", "You're offline. Reconnect to join the stream.");
 
     let failure;
     if (total && !remote?.error) {
       const have = changed ? 0 : local?.size || 0;
       const short = await spaceShortfall(Math.max(0, total - have));
-      if (short) throw new DownloadError("Not enough storage space",
-        `This device needs about ${Math.max(1, Math.ceil(short.needed / 1e9))} GB of free space to join the screening. Free some space, then retry.`);
+      if (short) throw new DownloadError("More room needed", `Free about ${Math.max(1, Math.ceil(short.needed / 1e9))} GB on this device, then try again.`);
 
       setMeta(file, { bytes: total, tag: remote?.tag ?? meta?.tag ?? "", complete: false });
       let loaded = have;
@@ -77,11 +79,11 @@ export async function ensureVideo({ url, file, bytes }) {
 
     console.warn("Stream setup attempt failed:", failure.message);
     if (failure.name === "NoModificationAllowedError")
-      throw new DownloadError("BlueShift is already open", "Close the other BlueShift window or tab, then retry.");
+      throw new DownloadError("BlueShift is already open", "Close the other window or tab, then try again.");
     if (failure.name === "QuotaExceededError")
-      throw new DownloadError("Not enough storage space", "Free some space on this device, then retry.");
+      throw new DownloadError("More room needed", "Free some space on this device, then try again.");
     if (attempt >= CONFIG.RETRY_DELAYS_MS.length)
-      throw new DownloadError("Could not reach the stream", "Check your internet connection, then retry.");
+      throw new DownloadError("Signal lost", "Check your internet connection, then try again.");
     await sleep(CONFIG.RETRY_DELAYS_MS[attempt]);
   }
 }

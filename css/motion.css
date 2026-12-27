@@ -17,7 +17,7 @@
 .btn:active { transform: scale(0.97); }
 
 @keyframes shine { from { background-position: 120% 0; } to { background-position: -100% 0; } }
-@keyframes rotate-line { 0% { opacity: 0; transform: translateY(100%); } 6%, 29% { opacity: 1; transform: none; } 35%, 100% { opacity: 0; transform: translateY(-100%); } }
+@keyframes rotate-line { 0% { opacity: 0; transform: translateY(100%); } 4%, 22% { opacity: 1; transform: none; } 26%, 100% { opacity: 0; transform: translateY(-100%); } }
 @keyframes ripple { 0% { opacity: 0.9; transform: scale(0.25); } 100% { opacity: 0; transform: scale(1.25); } }
 
 .view:not([hidden]) .word { animation: rise 700ms var(--spring) both; }
@@ -31,16 +31,27 @@
 .view:not([hidden]) :is(.features, .steps) li { animation: rise 700ms var(--spring) 600ms both; }
 .view:not([hidden]) :is(.features, .steps) li:nth-child(2) { animation-delay: 720ms; }
 .view:not([hidden]) :is(.features, .steps) li:nth-child(3) { animation-delay: 840ms; }
-.rotator span { animation: rotate-line 9s var(--spring) infinite; }
+.rotator span { animation: rotate-line 12s var(--spring) infinite; }
 .rotator span:nth-child(2) { animation-delay: 3s; }
 .rotator span:nth-child(3) { animation-delay: 6s; }
+.rotator span:nth-child(4) { animation-delay: 9s; }
 .radar i { animation: ripple 2.4s ease-out infinite; }
 .radar i:nth-child(2) { animation-delay: 0.8s; }
 .radar i:nth-child(3) { animation-delay: 1.6s; }
 #status-text.swap { animation: rise 600ms var(--spring) both; }
 
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+@keyframes spin-glow { 0%, 100% { transform: scale(0.92); box-shadow: 0 0 12px rgba(96, 165, 250, 0.3); } 50% { transform: scale(1.06); box-shadow: 0 0 36px rgba(96, 165, 250, 0.8); } }
+@keyframes dot-pulse { 0% { box-shadow: 0 0 0 0 rgba(96, 165, 250, 0.6); } 100% { box-shadow: 0 0 0 9px rgba(96, 165, 250, 0); } }
+input.shake { animation: shake 380ms ease-in-out; }
+.ring { animation: spin-glow 1.4s ease-in-out infinite; }
+.pulse-dot { animation: dot-pulse 1.8s ease-out infinite; }
+.wordmark { animation: rise 700ms var(--spring) both; }
+html { scroll-behavior: smooth; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .rotator span:first-child { opacity: 1; }
   .shine { color: var(--accent); }
+  html { scroll-behavior: auto; }
 }

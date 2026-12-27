@@ -6,7 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'self' https:; media-src blob:; base-uri 'none'; form-action 'none'">
   <meta name="theme-color" content="#060d1a">
   <meta name="robots" content="noindex, nofollow">
-  <title>BlueShift</title>
+  <title>BlueShift: Live, without the noise</title>
+  <meta name="description" content="A lightweight desktop streaming client for sharp, synchronized, distraction-free broadcasts.">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icons/192.png">
   <link rel="stylesheet" href="./css/tokens.css">
@@ -14,9 +15,15 @@
   <link rel="stylesheet" href="./css/app.css">
   <script type="module" src="./js/main.js"></script>
 </head>
-<body>
+<body data-view="boot">
   <header class="topbar">
-    <div class="brand"><img src="./icons/192.png" alt="" width="32" height="32"><span>BlueShift</span></div>
+    <a class="brand" href="./index.html"><span class="pulse-dot" aria-hidden="true"></span><span>BlueShift</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#faq">FAQ</a>
+      <a class="launch" href="#launch">Launch App</a>
+    </nav>
     <div class="topbar-right">
       <span id="env-tag" class="tag" hidden>TEST BUILD</span>
       <button id="leave" class="link" type="button" hidden>Use another code</button>
@@ -26,80 +33,124 @@
   <div id="skew-banner" class="banner" role="status" hidden></div>
 
   <main>
-    <!-- Landing: install only -->
+    <section id="view-splash" class="view center" hidden>
+      <div class="splash">
+        <div class="ring" aria-hidden="true"></div>
+        <p class="wordmark">BlueShift</p>
+        <p class="muted">Initializing engine&#8230;</p>
+      </div>
+    </section>
+
     <section id="view-landing" class="view page" hidden>
       <div class="hero">
-        <p class="eyebrow">Embassy Studios presents</p>
-        <h1 class="display">
-          <span class="word">Your</span> <span class="word">front</span> <span class="word">row</span>
-          <span class="word">seat</span> <span class="word shine">is</span> <span class="word shine">waiting.</span>
-        </h1>
-        <p class="rotator" aria-hidden="true"><span>One night. One screening.</span><span>Invited guests only.</span><span>Live, exactly on time.</span></p>
-        <p class="lead">BlueShift is a private screening room that lives on your computer. Install it once, then settle in for the Embassy Studios premiere.</p>
+        <p class="eyebrow pill-tag">NOW AVAILABLE FOR DESKTOP</p>
+        <h1 class="display"><span class="word">Live,</span> <span class="word">without</span> <span class="word">the</span> <span class="word shine">noise.</span></h1>
+        <p class="rotator" aria-hidden="true"><span>Every frame, right on time.</span><span>One code. One click. You&#8217;re in.</span><span>No feed to scroll. No chat to mute.</span><span>Built to disappear, so the broadcast doesn&#8217;t.</span></p>
+        <p class="lead">BlueShift is a lightweight desktop streaming client engineered for razor-sharp playback, synchronized broadcasts and distraction-free viewing. Install once, enter your stream code, and lock in.</p>
         <div class="cta">
-          <button id="install" class="btn primary big" type="button">Install BlueShift</button>
-          <p id="install-hint" class="hint" role="status" hidden></p>
-          <button id="continue" class="link" type="button" hidden>Continue in this browser</button>
+          <button class="btn primary big install-btn" id="install" type="button">Download BlueShift</button>
+          <p class="hint">Installs cleanly as a standalone desktop app via Google Chrome. No account or credit card required.</p>
+          <p id="install-hint" class="hint status-line" role="status" hidden></p>
+          <a id="continue" class="link" href="#launch">Or continue in browser &rarr;</a>
         </div>
       </div>
-      <ul class="features">
-        <li><h3>Premiere night</h3><p>A single scheduled showing, shared with a small circle of friends at the very same moment.</p></li>
-        <li><h3>Distraction free</h3><p>Its own window, no tabs and no clutter. Just the screen, the sound and you.</p></li>
-        <li><h3>By invitation</h3><p>Every guest enters with a personal live stream code. Keep yours close.</p></li>
-      </ul>
-      <p class="fineprint">BlueShift &middot; Private screenings &middot; Works best in Google Chrome on Windows</p>
+
+      <div id="features" class="block">
+        <h2 class="block-title">Everything a live broadcast needs. Nothing it doesn&#8217;t.</h2>
+        <p class="lead">Most video pages compete for your attention. BlueShift gives it back. It does one job, showing a live broadcast clearly and on time, and leaves the rest out.</p>
+        <ul class="features">
+        <li><h3>Synchronized Playback</h3><p class="kicker">Same moment, everywhere.</p><p>Every viewer connects to the exact same moment in time. No scrubbing, no spoilers, no drift: just a true live broadcast experience. The player follows an internet-checked clock, so a reload or a late arrival lands you where everyone else already is.</p></li>
+        <li><h3>Adaptive Local Buffering</h3><p class="kicker">Ready before the curtain.</p><p>BlueShift prepares your stream securely before the broadcast begins, delivering smooth 1080p clarity without mid-show buffering stalls. Arrive early, let it get ready, and the show itself runs without a spinner.</p></li>
+        <li><h3>Pure Cinema Canvas</h3><p class="kicker">Just the picture.</p><p>Zero chat clutter, zero pop-ups and auto-hiding controls. Just your live feed, crisp audio and a calm dark-blue interface built to disappear. Move your mouse when you want volume or fullscreen; stop, and they fade away.</p></li>
+        </ul>
+        <h2 class="block-title small">Designed to stay out of the way.</h2>
+        <ul class="closer">
+        <li><h3>LIVE at a glance</h3><p>A quiet badge tells you the broadcast is on air.</p></li>
+        <li><h3>See the room</h3><p>A small viewer count shows you&#8217;re not watching alone.</p></li>
+        <li><h3>Sound, your way</h3><p>Mute and volume appear only when you reach for them.</p></li>
+        <li><h3>Fill the screen</h3><p>One click takes you edge to edge.</p></li>
+        <li><h3>No rewind, no skip</h3><p>Live means live. The moment is the point.</p></li>
+        </ul>
+      </div>
+
+      <div id="how-it-works" class="block">
+        <h2 class="block-title">Three steps to live.</h2>
+        <p class="lead">No sign-up form, no settings maze. Install, enter your code, watch.</p>
+        <ol class="steps">
+          <li><h3>Install the Client</h3><p>Click Download to add BlueShift directly to your desktop for a dedicated, full-screen app window. It sits with your other apps, ready when you are.</p></li>
+          <li><h3>Enter Your Access Code</h3><p>Launch BlueShift and type in the unique stream code sent to you. Capitals don&#8217;t matter.</p></li>
+          <li><h3>Sync &amp; Watch Live</h3><p>BlueShift locks onto the broadcast signal, prepares your feed and drops you straight in when the timer hits zero.</p></li>
+        </ol>
+        <p class="tip">Tip: join well ahead of the start time. Your seat is ready sooner, and you can relax while the countdown runs.</p>
+        <p class="trust">1080p Ready &middot; Zero Sign-Up &middot; Standalone PWA &middot; Hardware-Accelerated</p>
+      </div>
+
+      <div id="faq" class="block faq">
+        <h2 class="block-title">Questions, answered.</h2>
+      <h3 class="faq-group">Getting started</h3>
+      <details><summary>Do I need to create an account?</summary><p>No. BlueShift uses direct stream codes. Open the app, enter your code and connect.</p></details>
+      <details><summary>Is there anything to pay?</summary><p>The app asks for no payment and no card details.</p></details>
+      <details><summary>Which browser do I need?</summary><p>BlueShift is optimized for Google Chrome on Windows and macOS, for standalone installation and smooth local playback.</p></details>
+      <details><summary>Can I watch without installing?</summary><p>Yes. Choose Continue in browser. We recommend the app for a cleaner window and more reliable sound.</p></details>
+      <details><summary>Where do I get a stream code?</summary><p>From whoever invited you to the broadcast. BlueShift does not issue codes through the app.</p></details>
+      <h3 class="faq-group">Before the broadcast</h3>
+      <details><summary>Why does it prepare the stream before starting?</summary><p>To eliminate mid-broadcast buffering, BlueShift verifies and syncs the feed to your device before the live window opens.</p></details>
+      <details><summary>How early should I join?</summary><p>The day before is ideal for a long broadcast or a slower connection. Keep the window open until the countdown appears.</p></details>
+      <details><summary>Do I need free space on my computer?</summary><p>Yes. BlueShift keeps temporary media data on your device, and tells you if it needs more room.</p></details>
+      <details><summary>Can I use a private or Incognito window?</summary><p>We advise against it. Private windows allow far less storage and forget it when closed.</p></details>
+      <h3 class="faq-group">During the broadcast</h3>
+      <details><summary>What happens if I join a few minutes late?</summary><p>Like a real live broadcast, BlueShift drops you straight into the current live moment.</p></details>
+      <details><summary>Can I pause or rewind?</summary><p>No. There is no pause, seek or skip. The broadcast keeps moving.</p></details>
+      <details><summary>I refreshed the page. Did I lose my place?</summary><p>No. You return to the current live moment.</p></details>
+      <details><summary>Why is there no sound?</summary><p>Your browser may have blocked audio from starting by itself. Click the Click to Unmute pill at the bottom of the player.</p></details>
+      <details><summary>What if my computer clock is wrong?</summary><p>BlueShift checks the time online and corrects for it. A small notice appears if your clock is noticeably off.</p></details>
+      <details><summary>What happens when it ends?</summary><p>The player shows Stream Ended.</p></details>
+      </div>
+
+      <div class="block closing">
+        <h2 class="block-title">Your stream starts with one install.</h2>
+        <p class="lead">Set up BlueShift now, and when your code arrives you&#8217;ll be seconds from the broadcast.</p>
+        <button class="btn primary big install-btn" type="button">Download BlueShift</button>
+      </div>
     </section>
 
-    <!-- Home: code entry -->
     <section id="view-home" class="view page" hidden>
-      <div class="home-grid">
-        <div class="intro">
-          <p class="eyebrow">Tonight's programme</p>
-          <h1 class="display small"><span class="word">The</span> <span class="word">lights</span> <span class="word">are</span> <span class="word">about</span> <span class="word">to</span> <span class="word shine">dim.</span></h1>
-          <p class="lead">Welcome to BlueShift. Enter the live stream code from your invitation to take your seat.</p>
-          <div class="show-card">
-            <p class="show-name">Embassy Studio Movie Premier Private Screening</p>
-            <p class="muted">Sunday, 3 January 2027 &middot; 13:00 IST</p>
-            <p id="home-local" class="muted"></p>
-          </div>
-        </div>
-        <div class="card">
-          <h2>Enter the live stream code</h2>
-          <p class="muted">Your code is in the message that brought you here.</p>
-          <form id="code-form" novalidate>
-            <label for="code">Live stream code</label>
-            <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32">
-            <button class="btn primary" type="submit">Join the screening</button>
-          </form>
-          <p id="code-error" class="error" role="alert"></p>
-        </div>
+      <p class="lead welcome">Your seat is open. The broadcast is a code away.</p>
+      <div class="card code-card">
+        <p class="badge"><i aria-hidden="true"></i>Ready to Connect</p>
+        <h1>Enter Live Stream Code</h1>
+        <p class="muted">Paste or type the unique code from your invitation to join the broadcast.</p>
+        <form id="code-form" novalidate>
+          <label for="code" class="sr-only">Live stream code</label>
+          <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32" placeholder="e.g. X7K9M2P4">
+          <button id="connect" class="btn primary" type="submit">Connect to Stream</button>
+        </form>
+        <p id="code-error" class="error" role="alert"></p>
+        <p class="hint">Clock synced to Internet UTC &middot; Best experienced with headphones</p>
       </div>
-      <ol class="steps">
-        <li><h3>Arrive early</h3><p>Join a little before showtime so your seat is ready when the curtain rises.</p></li>
-        <li><h3>Get comfortable</h3><p>Plug in your computer, turn up the sound and switch to fullscreen.</p></li>
-        <li><h3>Stay with us</h3><p>The show runs live. Step away and it carries on without you.</p></li>
-      </ol>
+      <ul class="features notes">
+        <li><h3>Arrive early</h3><p>Give your feed time to get ready before the countdown ends.</p></li>
+        <li><h3>Plug in</h3><p>Keep your computer powered and awake for the whole broadcast.</p></li>
+        <li><h3>Go fullscreen</h3><p>Turn the lights down and let the picture fill the screen.</p></li>
+      </ul>
     </section>
 
-    <!-- Connecting -->
     <section id="view-connecting" class="view center" hidden>
       <div class="connecting">
         <div class="radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
         <h2 aria-live="polite"><span id="status-text">Connecting to the stream</span><span class="dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></h2>
-        <p class="muted">Embassy Studios private screening. Please keep this window open.</p>
+        <p class="muted">Please keep this window open.</p>
       </div>
     </section>
 
-    <!-- Error -->
     <section id="view-error" class="view center" hidden>
       <div class="card">
-        <h2 id="error-title">Something went wrong</h2>
+        <h2 id="error-title">Signal lost</h2>
         <p id="error-detail" class="muted"></p>
         <button id="retry" class="btn primary" type="button">Retry</button>
       </div>
     </section>
 
-    <!-- Watch page -->
     <section id="view-watch" class="view watch" hidden>
       <div id="stage" class="stage">
         <video id="video" playsinline preload="auto" tabindex="-1" disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noremoteplayback"></video>
@@ -131,12 +182,23 @@
       </div>
 
       <div class="details">
+        <p class="eyebrow">Live channel</p>
         <h1 id="show-title"></h1>
-        <p id="show-studio" class="studio"></p>
-        <p class="description">A private screening for invited guests. This session is for friends outside the cast and crew. It plays once, live, at the scheduled time, so settle in and enjoy the premiere together.</p>
+        <p class="description">You&#8217;re tuned in to a scheduled live broadcast. It plays once, in real time, for everyone at the same moment. Settle in, turn up the sound and enjoy the show.</p>
       </div>
     </section>
   </main>
+
+  <footer class="footer">
+    <p><strong>BlueShift</strong> &mdash; Real-time broadcast delivery, reimagined.</p>
+    <nav aria-label="Footer">
+      <a href="./privacy.html">Privacy</a>
+      <a href="./terms.html">Terms</a>
+      <a href="./status.html">System Status</a>
+      <a href="./support.html">Support</a>
+    </nav>
+    <p>&copy; 2027 BlueShift. All rights reserved.</p>
+  </footer>
 
   <aside id="test-panel" class="test-panel" hidden>
     <details>

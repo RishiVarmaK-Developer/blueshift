@@ -2,7 +2,7 @@
   "id": "./",
   "name": "BlueShift",
   "short_name": "BlueShift",
-  "description": "Private screening player",
+  "description": "A lightweight desktop streaming client for sharp, synchronized, distraction-free broadcasts.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -11,11 +11,26 @@ const $ = id => document.getElementById(id);
 const isTestBuild = CONFIG.ENVIRONMENT !== "production";
 const video = $("video");
 const STATUS = [
-  "Connecting to the stream", "Buffering", "Syncing feed", "Connecting to network",
-  "Reaching the screening room", "Verifying your invitation", "Securing your seat", "Tuning the broadcast",
-  "Contacting Embassy Studios", "Aligning audio and video", "Stabilising the connection", "Optimising picture quality",
-  "Calibrating sound", "Joining the live channel", "Synchronising clocks", "Preparing the big screen",
-  "Dimming the lights", "Checking the signal", "Warming up the projector", "Almost showtime"
+  "Connecting to the stream",
+  "Buffering",
+  "Syncing feed",
+  "Connecting to network",
+  "Locating the broadcast",
+  "Verifying your stream code",
+  "Securing your connection",
+  "Tuning the signal",
+  "Reaching the live channel",
+  "Aligning audio and video",
+  "Stabilizing the connection",
+  "Optimizing picture quality",
+  "Calibrating sound",
+  "Joining the broadcast",
+  "Synchronizing clocks",
+  "Preparing your player",
+  "Dimming the lights",
+  "Checking signal strength",
+  "Finalizing your feed",
+  "Almost live"
 ];
 
 // Each screen change bumps `run`; async work from an older screen is ignored.
@@ -37,8 +52,9 @@ function reset() {
 
 function show(name) {
   for (const view of document.querySelectorAll(".view")) view.hidden = view.id !== `view-${name}`;
-  $("leave").hidden = name === "landing" || name === "home";
+  $("leave").hidden = !["connecting", "watch", "error"].includes(name);
   document.body.dataset.view = name;
+  document.title = name === "home" ? "BlueShift: Enter Live Stream Code" : "BlueShift: Live, without the noise";
 }
 
 function every(ms, fn) {
@@ -71,22 +87,22 @@ function showLanding() {
   reset();
   show("landing");
   $("install-hint").hidden = true;
-  $("continue").hidden = true;
 }
 
 function showHome() {
   reset();
   show("home");
   $("code").value = "";
+  $("code").removeAttribute("aria-invalid");
   $("code-error").textContent = "";
-  const local = new Date(startMs()).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-  $("home-local").textContent = `Your local time: ${local}`;
+  $("connect").disabled = false;
   $("code").focus({ preventScroll: true });
 }
 
-function showError(title, detail) {
+function showError(title, detail, canRetry = true) {
   reset();
   show("error");
+  $("retry").hidden = !canRetry;
   $("error-title").textContent = title;
   $("error-detail").textContent = detail;
 }
@@ -94,7 +110,7 @@ function showError(title, detail) {
 function showEnded() {
   reset();
   show("watch");
-  overlay("Stream Ended", "", "Thank you for joining the screening.");
+  overlay("Stream Ended", "", "Thanks for watching. You can close BlueShift now.");
   document.body.dataset.stage = "ended";
 }
 
@@ -102,7 +118,7 @@ async function enter(kind) {
   const me = reset();
   const source = sourceFor(kind);
   if (kind === "main" && phaseAt(nowMs(), startMs(), knownDuration(source.file)) === "ended") return showEnded();
-  if (!supported()) return showError("Browser not supported", "Please open BlueShift in an up-to-date version of Google Chrome.");
+  if (!supported()) return showError("Try Google Chrome", "Open BlueShift in an up-to-date version of Google Chrome.", false);
 
   // Shown only when getting ready takes noticeable time. No progress or sizes are displayed.
   const reveal = setTimeout(() => { if (me === run) show("connecting"); }, 250);
@@ -125,7 +141,7 @@ async function enter(kind) {
     if (me !== run) return;
     if (e instanceof DownloadError) return showError(e.title, e.message);
     console.error(e);
-    return showError("Something went wrong", "Please retry in a moment.");
+    return showError("Signal lost", "Check your internet connection, then try again.");
   }
   if (me !== run) return;
   clearTimeout(reveal);
@@ -146,7 +162,7 @@ async function watch(kind, source, file, me) {
   if (me !== run) return;
   if (!ready) {
     await removeFile(source.file);
-    return showError("This stream cannot be played", "The signal could not be decoded. Please retry.");
+    return showError("This stream can't be played", "The signal could not be decoded. Please try again.");
   }
   const duration = video.duration;
   store(`bs.duration.${source.file}`, duration);
@@ -157,11 +173,12 @@ async function watch(kind, source, file, me) {
   if (phase === "playing") return play(start, me);
 
   const label = kind === "test" ? "Test stream starts in" : "The LIVE STREAM Starts in";
-  const local = new Date(start).toLocaleString([], { dateStyle: "full", timeStyle: "short" });
+  const local = new Date(start).toLocaleString([], { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
   let began = false;
   const tick = () => {
     if (began) return;
     const left = start - nowMs();
+    if (left > 0 && left <= 3000 && kind !== "test") return overlay("Stand by. Going live\u2026", formatCountdown(left));
     if (left > 0) return overlay(label, formatCountdown(left), kind === "test" ? "" : `Your local time: ${local}`);
     began = true;
     play(start, me);
@@ -187,7 +204,7 @@ async function play(start, me) {
   } catch (e) {
     if (me !== run) return;
     console.error(e);
-    showError("This stream cannot be played", "Please retry in a moment.");
+    showError("This stream can't be played", "The signal could not be decoded. Please try again.");
   }
 }
 
@@ -196,38 +213,67 @@ async function refreshClock() {
   const off = Math.abs(skewMs) > CONFIG.CLOCK_SKEW_WARN_MS;
   $("skew-banner").hidden = !off;
   if (off) $("skew-banner").textContent =
-    `Your computer clock differs from internet time by about ${Math.round(Math.abs(skewMs) / 1000)} seconds. The screening uses internet time.`;
+    "Check your clock: your computer clock differs from internet time. BlueShift is using internet time.";
 }
 
 function setupInstall() {
   let prompt = null;
   const hint = $("install-hint");
-  const enterHome = () => {
+  const say = text => { hint.textContent = text; hint.hidden = false; };
+  const installed = () => {
     store("bs.installed", true);
-    if (document.body.dataset.view === "landing") showHome();
+    if (document.body.dataset.view !== "landing") return;
+    say("BlueShift is installed. Opening your app\u2026");
+    setTimeout(() => { if (document.body.dataset.view === "landing") launch(); }, 1200);
   };
   addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
     prompt = e;
     store("bs.installed", null); // Chrome only offers this when the app is not installed
     hint.hidden = true;
-    $("continue").hidden = true;
   });
-  addEventListener("appinstalled", enterHome);
-  $("install").addEventListener("click", async () => {
-    if (prompt) {
+  addEventListener("appinstalled", installed);
+  for (const button of document.querySelectorAll(".install-btn")) {
+    button.addEventListener("click", async () => {
+      // The closing button sits far below the status line, so bring the visitor to it.
+      if (button.id !== "install") $("install").scrollIntoView({ block: "center" });
+      if (!prompt) return say("Use the install icon in Chrome's address bar, or continue in your browser.");
       const event = prompt;
       prompt = null;
+      say("Opening installer\u2026");
       await event.prompt();
-      if ((await event.userChoice).outcome === "accepted") return enterHome();
-      hint.textContent = "Installation was cancelled. Reload this page to try again, or continue here.";
-    } else {
-      hint.textContent = "Chrome is not offering the install window right now. Use the install icon in the address bar, or open BlueShift from your apps if you already have it.";
-    }
-    hint.hidden = false;
-    $("continue").hidden = false;
-  });
-  $("continue").addEventListener("click", showHome);
+      if ((await event.userChoice).outcome === "accepted") installed();
+      else say("No problem. Download BlueShift whenever you're ready.");
+    });
+  }
+}
+
+const SECTIONS = ["#features", "#how-it-works", "#faq"];
+let splashShown = false;
+
+// A short splash on first opening the app, then the stream or the code card.
+function launch() {
+  const open = () => {
+    const kind = classify(store("bs.code"));
+    if (kind) enter(kind);
+    else showHome();
+  };
+  if (splashShown) return open();
+  splashShown = true;
+  const me = reset();
+  show("splash");
+  setTimeout(() => { if (me === run) open(); }, 1400);
+}
+
+function route() {
+  if (SECTIONS.includes(location.hash) && !isStandalone()) {
+    showLanding();
+    document.querySelector(location.hash).scrollIntoView();
+  } else if (location.hash === "#launch" || isStandalone() || store("bs.installed") || classify(store("bs.code"))) {
+    launch();
+  } else {
+    showLanding();
+  }
 }
 
 function setupTestTools() {
@@ -241,7 +287,7 @@ function setupTestTools() {
       boot();
     });
   }
-  $("show-landing").addEventListener("click", () => { store("bs.code", null); store("bs.installed", null); showLanding(); });
+  $("show-landing").addEventListener("click", () => { store("bs.code", null); store("bs.installed", null); history.replaceState(null, "", location.pathname); showLanding(); });
   $("wipe").addEventListener("click", async () => {
     showHome();
     store("bs.code", null);
@@ -256,22 +302,43 @@ function setupTestTools() {
 function boot() {
   const kind = classify(store("bs.code"));
   if (kind) enter(kind);
-  else if (isStandalone() || store("bs.installed")) showHome();
-  else showLanding();
+  else showHome();
 }
 
 $("show-title").textContent = CONFIG.title;
-$("show-studio").textContent = CONFIG.studio;
 const wake = setupControls({
   stage: $("stage"), video, controls: $("controls"), mute: $("mute"),
   volume: $("volume"), fullscreen: $("fullscreen"), pill: $("unmute-pill")
 });
 
-$("code-form").addEventListener("submit", e => {
+const pause = ms => new Promise(r => setTimeout(r, ms));
+
+function codeError(text) {
+  const input = $("code");
+  $("code-error").textContent = text;
+  input.setAttribute("aria-invalid", "true");
+  input.classList.remove("shake");
+  void input.offsetWidth; // restart the animation
+  input.classList.add("shake");
+  input.focus();
+}
+
+$("code-form").addEventListener("submit", async e => {
   e.preventDefault();
-  const kind = classify($("code").value);
-  if (!kind) { $("code-error").textContent = "No live stream found"; return; }
-  store("bs.code", normalizeCode($("code").value));
+  const value = normalizeCode($("code").value);
+  if (!value) return codeError("Enter your stream code to continue.");
+  const me = run;
+  $("connect").disabled = true;
+  $("code").removeAttribute("aria-invalid");
+  $("code-error").textContent = "Checking code\u2026";
+  await pause(500);
+  if (me !== run) return;
+  const kind = classify(value);
+  if (!kind) { $("connect").disabled = false; return codeError("No live stream found."); }
+  $("code-error").textContent = "Code accepted. Connecting\u2026";
+  await pause(600);
+  if (me !== run) return;
+  store("bs.code", value);
   enter(kind);
 });
 $("leave").addEventListener("click", () => { store("bs.code", null); showHome(); });
@@ -282,7 +349,8 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) refr
 
 setupInstall();
 setupTestTools();
+addEventListener("hashchange", route);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);
 await refreshClock();
 pruneExcept([CONFIG.VIDEO_FILE, CONFIG.TEST_VIDEO_FILE]);
-boot();
+route();

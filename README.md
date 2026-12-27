@@ -1,6 +1,6 @@
 # BlueShift
 
-Download-first "live" screening PWA. Plain HTML, CSS and JavaScript. No build step, no backend.
+Desktop live broadcast PWA. Plain HTML, CSS and JavaScript. No build step, no backend.
 
 ## Run it locally
 
@@ -20,7 +20,7 @@ To see the connecting screen for longer: `python serve.py --throttle 2` (2 MB/s)
 | Start in 1 min | Countdown, then automatic start |
 | Join 2 min late | Late join and refresh sync |
 | Already ended | Stream Ended |
-| Real start time | Countdown to 3 January 2027 |
+| Real start time | Countdown to the scheduled start |
 | Show install page | See the landing page again |
 | Reset stream cache | A fresh download, so the connecting screen shows again |
 
@@ -30,7 +30,9 @@ Enter a main code first. The buttons change the start time on that device only.
 
 - [ ] Wrong code shows `No live stream found`
 - [ ] Each main code is accepted; `ASDFGH` starts after 10 seconds
-- [ ] Landing page shows only the Install button; installing leads to the home page
+- [ ] Landing page: Download BlueShift installs the app; Continue in browser and Launch App open the code page
+- [ ] Footer links open Privacy, Terms, System Status and Support
+- [ ] Installed app shows the splash, then the code card, with no top navigation
 - [ ] Connecting screen rotates 20 messages every 5 seconds with no progress or file size
 - [ ] Stop the server or Wi-Fi while connecting; it recovers by itself
 - [ ] Countdown starts playback by itself
@@ -57,7 +59,7 @@ Enter a main code first. The buttons change the start time on that device only.
    - `VIDEO_URL` to the film's https address
    - `VIDEO_BYTES` to its exact size
    - `VIDEO_DURATION_SEC` to its exact length
-   - `VIDEO_FILE` to a new version name, for example `premier-v2.mp4`
+   - `VIDEO_FILE` to a new version name, for example `broadcast-v2.mp4`
 3. Leave `TEST_VIDEO_URL` on the sample, so `ASDFGH` never shows the film early.
 4. R2 CORS policy (use your own Pages origin, no path):
 
@@ -73,6 +75,6 @@ Enter a main code first. The buttons change the start time on that device only.
 
 ## Differences from the specification
 
-- One page with view states instead of a separate `watch.html`, so the click on "Enter screening" also permits sound.
+- One app page with view states instead of a separate `watch.html`, so the click on "Connect to Stream" also permits sound.
 - No Cache API / IndexedDB fallback: Chrome supports OPFS.
 - Added: resumable download, pause blocking, test tools, local dev server.

@@ -4,8 +4,7 @@ export const CONFIG = {
   ENVIRONMENT: "test",
 
   brandName: "BlueShift",
-  title: "Embassy Studio Movie Premier Private Screening - 3rd January 2027",
-  studio: "Embassy Studios",
+  title: "BlueShift Live Broadcast",
 
   LIVE_START_UTC_ISO: "2027-01-03T07:30:00Z", // 13:00 IST. The one place to reschedule.
   VIDEO_DURATION_SEC: 300,                    // Set to the film's length. The real length is read after download.
@@ -13,7 +12,7 @@ export const CONFIG = {
   // The film. A relative path (inside this project) or a full https:// URL with CORS enabled.
   VIDEO_URL: "./media/sample.mp4",
   VIDEO_BYTES: 0,               // 0 = ask the server for the size. For the real film, put the exact byte count.
-  VIDEO_FILE: "premier-v1.mp4", // Change (v2, v3...) whenever you replace the film.
+  VIDEO_FILE: "broadcast-v1.mp4", // Change (v2, v3...) whenever you replace the film.
 
   // The clip the test code plays. Keep this as a sample, never the real film.
   TEST_VIDEO_URL: "./media/sample.mp4",
